@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-monitor
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.appmonitoractivity.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-monitor")
+  (:iri-base "https://itonami.cloud/ns/app-monitor-activity#")
+
+  (class :app-monitor-activity/ProcessEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:app-monitor-activity/DomainGovernedArtifact])
+    (:primary-key :app-monitor-activity/entityId)
+    (:required [:app-monitor-activity/entityId :app-monitor-activity/pid :app-monitor-activity/startedAt :app-monitor-activity/processName :app-monitor-activity/cpuUsage :app-monitor-activity/memoryBytes :app-monitor-activity/isRunning])
+    (:invariant "A ProcessEntry's entityId must encode both pid and startedAt; two entries with the same pid but different startedAt are distinct processes.")
+    (:meaning "Ensures a process is identified by PID plus start time, never by PID alone, to prevent stale selection after PID reuse."))
+
+  (class :app-monitor-activity/SystemMetricsSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:app-monitor-activity/DomainGovernedArtifact])
+    (:primary-key :app-monitor-activity/entityId)
+    (:required [:app-monitor-activity/entityId :app-monitor-activity/capturedAt :app-monitor-activity/cpuLoadAverage :app-monitor-activity/totalMemoryBytes :app-monitor-activity/freeMemoryBytes :app-monitor-activity/swapUsedBytes])
+    (:invariant "A CapabilityGrant's grantScope must be exactly one of 'process/list' or 'system/metrics'; no grant may authorize both scopes simultaneously.")
+    (:meaning "Enforces that process/list (personal data) and system/metrics (aggregate data) are never folded into a single grant."))
+
+  (class :app-monitor-activity/CapabilityGrant
+    (:extends [:kotoba/Resource])
+    (:implements [:app-monitor-activity/DomainGovernedArtifact])
+    (:primary-key :app-monitor-activity/entityId)
+    (:required [:app-monitor-activity/entityId :app-monitor-activity/grantScope :app-monitor-activity/grantedTo :app-monitor-activity/isActive :app-monitor-activity/issuedAt])
+    (:invariant "An AiueosCapability must have non-null sourceEdnPath and wasmArtifactPath before publicationStatus can transition to 'published'.")
+    (:meaning "Tracks the full lineage of a WASM capability from source EDN through compilation to publication."))
+
+  (class :app-monitor-activity/AiueosCapability
+    (:extends [:kotoba/Resource])
+    (:implements [:app-monitor-activity/DomainGovernedArtifact])
+    (:primary-key :app-monitor-activity/entityId)
+    (:required [:app-monitor-activity/entityId :app-monitor-activity/capabilityName :app-monitor-activity/wasmArtifactPath :app-monitor-activity/sourceEdnPath :app-monitor-activity/publicationStatus :app-monitor-activity/publishedAt])
+    (:invariant "A MonitorTestSuite named 'capability-parity' must have allPassed=true before an AiueosCapability can be published.")
+    (:meaning "Validates that the compiled WASM capability behaves identically to the source Clojure/Kotoba implementation."))
+
+  (class :app-monitor-activity/MonitorTestSuite
+    (:extends [:kotoba/Resource])
+    (:implements [:app-monitor-activity/DomainGovernedArtifact])
+    (:primary-key :app-monitor-activity/entityId)
+    (:required [:app-monitor-activity/entityId :app-monitor-activity/suiteName :app-monitor-activity/testFilePath :app-monitor-activity/lastRunAt :app-monitor-activity/allPassed])
+    (:invariant "A BlueprintRegistryEntry's isicRev5Code must match the pattern of a valid ISIC Rev.5 code and be checked against the cloud-itonami reference")
+    (:meaning "Ensures every blueprint registry entry carries a valid ISIC Rev.5 classification code."))
+
+  (class :app-monitor-activity/BlueprintRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:app-monitor-activity/DomainGovernedArtifact])
+    (:primary-key :app-monitor-activity/entityId)
+    (:required [:app-monitor-activity/entityId :app-monitor-activity/blueprintId :app-monitor-activity/isicRev5Code :app-monitor-activity/domainSlug :app-monitor-activity/registeredAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A catalog entry in the itonami blueprint registry, classified by ISIC Rev.5 code."))
+
+  (relation :app-monitor-activity/processHasMetrics
+    (:from :app-monitor-activity/ProcessEntry)
+    (:to :app-monitor-activity/SystemMetricsSnapshot)
+    (:foreign-key :app-monitor-activity/entityId))
+
+  (relation :app-monitor-activity/capabilityHasTestSuite
+    (:from :app-monitor-activity/AiueosCapability)
+    (:to :app-monitor-activity/MonitorTestSuite)
+    (:foreign-key :app-monitor-activity/entityId))
+
+  (relation :app-monitor-activity/grantAuthorizesCapability
+    (:from :app-monitor-activity/CapabilityGrant)
+    (:to :app-monitor-activity/AiueosCapability)
+    (:foreign-key :app-monitor-activity/entityId))
+
+  (relation :app-monitor-activity/blueprintContainsCapability
+    (:from :app-monitor-activity/BlueprintRegistryEntry)
+    (:to :app-monitor-activity/AiueosCapability)
+    (:foreign-key :app-monitor-activity/entityId))
+
+  (relation :app-monitor-activity/processBelongsToGrant
+    (:from :app-monitor-activity/ProcessEntry)
+    (:to :app-monitor-activity/CapabilityGrant)
+    (:foreign-key :app-monitor-activity/entityId))
+
+  (action :app-monitor-activity/refresh-process-list
+    (:target :app-monitor-activity/ProcessEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Re-enumerate running processes, updating CPU, memory, and liveness for all ProcessEntry records."))
+
+  (action :app-monitor-activity/capture-metrics-snapshot
+    (:target :app-monitor-activity/SystemMetricsSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a new aggregate system metrics snapshot (CPU load, memory, swap) without personal data."))
+
+  (action :app-monitor-activity/revoke-capability-grant
+    (:target :app-monitor-activity/CapabilityGrant)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deactivate a capability grant, preventing further data access through that scope."))
+
+  (action :app-monitor-activity/publish-aiueos-capability
+    (:target :app-monitor-activity/AiueosCapability)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a WASM capability artifact as published, recording the publication timestamp."))
+
+  (action :app-monitor-activity/run-test-suite
+    (:target :app-monitor-activity/MonitorTestSuite)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute the kotoba.test suite and update lastRunAt and allPassed status."))
+
+  (action :app-monitor-activity/register-blueprint-entry
+    (:target :app-monitor-activity/BlueprintRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Add or update a blueprint entry in the itonami registry with ISIC Rev.5 classification."))
+
+)

@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-monitor-v1",
+  "ontologyApiName": "networkAwaiAppMonitor",
+  "ontologySha256": "8d9fa901a1affafc729da6e9e88f64da07980f93a5a561c9b1ce2040b5d119fa",
+  "ontologyMetadataSha256": "0c042744a6dd26875af0e92397b9a4466d209a4d8ab6f64e6547a5d452a4742a",
+  "sdkTreeSha256": "b014fbbf19d27b591fd1c93396b816c71de4f88235a530c587ce55581cade629",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "07934938bed093d54109f0505fabd4919cd6608a6b683714ee0e4d4829c679a8"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "bf2c89a91fc42ce7e3852574e218606ceb6b424a991f424bf619fff58f83ac30"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "7254c0b3814ba5fa39c935c44df8a635bb55bd03c9fbc6ebcf48e4fc7be3032d"
+    },
+    {
+      "path": "sdk/ontology/actions/captureMetricsSnapshot.ts",
+      "sha256": "c31ac2a8e56f4cdee326f411b767416ca4794db7f6bc31df239483fe210e1170"
+    },
+    {
+      "path": "sdk/ontology/actions/publishAiueosCapability.ts",
+      "sha256": "668a9f5d0674ed65c38b8e4e675462c886229b58fa0f01dc716e0c8585c312f4"
+    },
+    {
+      "path": "sdk/ontology/actions/refreshProcessList.ts",
+      "sha256": "cdbd9558e8b4c2cfe62343cb63e0f32d3dd136c9af5b20d6af63efb5a4c2f20f"
+    },
+    {
+      "path": "sdk/ontology/actions/registerBlueprintEntry.ts",
+      "sha256": "ecc7f62cb8d4fba9141d9cfacdbfe6fff2ab9ceaf36e9dfd550b05b54c936ce8"
+    },
+    {
+      "path": "sdk/ontology/actions/revokeCapabilityGrant.ts",
+      "sha256": "02bc4383a2581bddc08c9fe5872bfc0ed24afe87a96ac79759df17130641d191"
+    },
+    {
+      "path": "sdk/ontology/actions/runTestSuite.ts",
+      "sha256": "fe3fbc85404c4dc66109109652c062fe8c05321a89bd4ad7c49eed9c65404c9e"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "21289cd2b230d31db2da5840a42e347f2eec7e65ddd1d0ef51b84bfce09b9a08"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "dfaf49651835a0d332215db9a272bffbde686875686234dcc2efd1c51f0f6c0e"
+    },
+    {
+      "path": "sdk/ontology/objects/AiueosCapability.ts",
+      "sha256": "0763b58680a8baf78be973ec7f11bd03433b4e27f73dcaba22d7c03c26662325"
+    },
+    {
+      "path": "sdk/ontology/objects/BlueprintRegistryEntry.ts",
+      "sha256": "a5c4260f7e580d5c04e995fad34581d63519bc13d83e773b9dc1c70043b7a064"
+    },
+    {
+      "path": "sdk/ontology/objects/CapabilityGrant.ts",
+      "sha256": "ef76c420fd7ae4e7ab6c22ef9648c6a3c5cc52aa7298ed8ec3e8b32ab74d5ed2"
+    },
+    {
+      "path": "sdk/ontology/objects/MonitorTestSuite.ts",
+      "sha256": "71057ce32fd0b0b0ce53015774552425580ecf590c764415091ed14feb248a81"
+    },
+    {
+      "path": "sdk/ontology/objects/ProcessEntry.ts",
+      "sha256": "160fbcfec21caf05ffafd1374e4db6546dfad658589db765d647b3c0e301747c"
+    },
+    {
+      "path": "sdk/ontology/objects/SystemMetricsSnapshot.ts",
+      "sha256": "600814010abe07a93e601ee0e0c5df2b1d94da928b45bce7cc3562615169dc04"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
