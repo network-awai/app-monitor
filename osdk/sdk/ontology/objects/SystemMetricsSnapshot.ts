@@ -17,24 +17,35 @@ import type {
 
 export namespace SystemMetricsSnapshot {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'capturedAt'
     | 'cpuLoadAverage'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
+    | 'entryId'
     | 'executionMode'
-    | 'freeMemoryBytes'
     | 'governanceStatus'
-    | 'swapUsedBytes'
-    | 'totalMemoryBytes'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'snapshotId'
+    | 'swapUsed'
+    | 'totalMemoryFree'
+    | 'totalMemoryUsed'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly processes: $SingleLinkAccessor<ProcessEntry>;
+    readonly coveredProcessEntries: ProcessEntry.ObjectSet;
+    readonly snapshot: $SingleLinkAccessor<ProcessEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,9 +73,9 @@ export namespace SystemMetricsSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EntryId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entryId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +85,45 @@ export namespace SystemMetricsSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'FreeMemoryBytes'
-     */
-    readonly freeMemoryBytes: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SwapUsedBytes'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly swapUsedBytes: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalMemoryBytes'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalMemoryBytes: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotId'
+     */
+    readonly snapshotId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'SwapUsed'
+     */
+    readonly swapUsed: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalMemoryFree'
+     */
+    readonly totalMemoryFree: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalMemoryUsed'
+     */
+    readonly totalMemoryUsed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +157,16 @@ export interface SystemMetricsSnapshot extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SystemMetricsSnapshot';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'snapshotId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SystemMetricsSnapshot.ObjectSet;
     props: SystemMetricsSnapshot.Props;
     linksType: SystemMetricsSnapshot.Links;
     strictProps: SystemMetricsSnapshot.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'snapshotId';
     apiName: 'SystemMetricsSnapshot';
-    description: 'Aggregate system-level metrics (CPU load, memory pressure) that contain no personal data.';
+    description: 'An aggregate system-level metrics reading capturing CPU, memory, and load averages without exposing per-process personal data.';
     displayName: 'System Metrics Snapshot';
     icon: {
       type: 'blueprint';
@@ -146,18 +175,25 @@ export interface SystemMetricsSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      processes: $ObjectMetadata.Link<ProcessEntry, false>;
+      coveredProcessEntries: $ObjectMetadata.Link<ProcessEntry, true>;
+      snapshot: $ObjectMetadata.Link<ProcessEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'snapshotId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +221,9 @@ export interface SystemMetricsSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EntryId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entryId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +233,45 @@ export interface SystemMetricsSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FreeMemoryBytes'
-       */
-      freeMemoryBytes: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SwapUsedBytes'
+       *   display name: 'OntologyVerificationState'
        */
-      swapUsedBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalMemoryBytes'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalMemoryBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotId'
+       */
+      snapshotId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SwapUsed'
+       */
+      swapUsed: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalMemoryFree'
+       */
+      totalMemoryFree: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalMemoryUsed'
+       */
+      totalMemoryUsed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +287,7 @@ export interface SystemMetricsSnapshot extends $ObjectTypeDefinition {
     };
     rid: 'ri.SystemMetricsSnapshot';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'snapshotId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +297,7 @@ export const SystemMetricsSnapshot = {
   type: 'object',
   apiName: 'SystemMetricsSnapshot',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'snapshotId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SystemMetricsSnapshot',

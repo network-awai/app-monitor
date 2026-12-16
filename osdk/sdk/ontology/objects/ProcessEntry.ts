@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SystemMetricsSnapshot } from './SystemMetricsSnapshot.js';
-import type { CapabilityGrant } from './CapabilityGrant.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +19,38 @@ import type {
 
 export namespace ProcessEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'cpuUsage'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
+    | 'entryId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRunning'
-    | 'memoryBytes'
+    | 'isPersonalData'
+    | 'memoryUsage'
+    | 'ontologyVerificationState'
     | 'pid'
     | 'processName'
+    | 'repositoryAnchorId'
+    | 'snapshotId'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly metricsSnapshots: SystemMetricsSnapshot.ObjectSet;
-    readonly processes: CapabilityGrant.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly processEntries: SystemMetricsSnapshot.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly snapshot: $SingleLinkAccessor<SystemMetricsSnapshot>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -59,9 +72,9 @@ export namespace ProcessEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EntryId'
      */
-    readonly entityId: $PropType['string'];
+    readonly entryId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,15 +90,21 @@ export namespace ProcessEntry {
     /**
      *   property status: active
      *
-     *   display name: 'IsRunning'
+     *   display name: 'IsPersonalData'
      */
-    readonly isRunning: $PropType['boolean'] | undefined;
+    readonly isPersonalData: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MemoryBytes'
+     *   display name: 'MemoryUsage'
      */
-    readonly memoryBytes: $PropType['integer'] | undefined;
+    readonly memoryUsage: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -98,6 +117,18 @@ export namespace ProcessEntry {
      *   display name: 'ProcessName'
      */
     readonly processName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotId'
+     */
+    readonly snapshotId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +168,16 @@ export interface ProcessEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'ProcessEntry';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'entryId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: ProcessEntry.ObjectSet;
     props: ProcessEntry.Props;
     linksType: ProcessEntry.Links;
     strictProps: ProcessEntry.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'entryId';
     apiName: 'ProcessEntry';
-    description: 'A running process identified by its PID and start time, preventing stale selection after PID reuse.';
+    description: 'A running process identified by its PID and start time, representing personal data that reveals which applications are active.';
     displayName: 'Process Entry';
     icon: {
       type: 'blueprint';
@@ -155,19 +186,27 @@ export interface ProcessEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      metricsSnapshots: $ObjectMetadata.Link<SystemMetricsSnapshot, true>;
-      processes: $ObjectMetadata.Link<CapabilityGrant, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      processEntries: $ObjectMetadata.Link<SystemMetricsSnapshot, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      snapshot: $ObjectMetadata.Link<SystemMetricsSnapshot, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'entryId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,9 +228,9 @@ export interface ProcessEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EntryId'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,15 +246,21 @@ export interface ProcessEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRunning'
+       *   display name: 'IsPersonalData'
        */
-      isRunning: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPersonalData: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MemoryBytes'
+       *   display name: 'MemoryUsage'
        */
-      memoryBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      memoryUsage: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,6 +273,18 @@ export interface ProcessEntry extends $ObjectTypeDefinition {
        *   display name: 'ProcessName'
        */
       processName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotId'
+       */
+      snapshotId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +306,7 @@ export interface ProcessEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.ProcessEntry';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'entryId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +316,7 @@ export const ProcessEntry = {
   type: 'object',
   apiName: 'ProcessEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'entryId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.ProcessEntry',

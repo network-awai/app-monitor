@@ -1,9 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MonitorTestSuite } from './MonitorTestSuite.js';
 import type { CapabilityGrant } from './CapabilityGrant.js';
 import type { BlueprintRegistryEntry } from './BlueprintRegistryEntry.js';
+import type { MonitorTestSuite } from './MonitorTestSuite.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +19,42 @@ import type {
 
 export namespace AiueosCapability {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'capabilityId'
     | 'capabilityName'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'publicationStatus'
-    | 'publishedAt'
-    | 'sourceEdnPath'
+    | 'grantId'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'registryEntryId'
+    | 'repositoryAnchorId'
+    | 'statusLabel'
+    | 'suiteId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'wasmArtifactPath';
+    | 'validationDigest';
 
   export interface Links {
-    readonly blueprint: $SingleLinkAccessor<BlueprintRegistryEntry>;
-    readonly grant: $SingleLinkAccessor<CapabilityGrant>;
-    readonly testSuites: MonitorTestSuite.ObjectSet;
+    readonly capability: $SingleLinkAccessor<CapabilityGrant>;
+    readonly registryEntry: $SingleLinkAccessor<BlueprintRegistryEntry>;
+    readonly testSuite: $SingleLinkAccessor<MonitorTestSuite>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapabilityId'
+     */
+    readonly capabilityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -60,12 +76,6 @@ export namespace AiueosCapability {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -78,21 +88,45 @@ export namespace AiueosCapability {
     /**
      *   property status: active
      *
-     *   display name: 'PublicationStatus'
+     *   display name: 'GrantId'
      */
-    readonly publicationStatus: $PropType['string'] | undefined;
+    readonly grantId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublishedAt'
+     *   display name: 'IsPublished'
      */
-    readonly publishedAt: $PropType['timestamp'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceEdnPath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceEdnPath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistryEntryId'
+     */
+    readonly registryEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SuiteId'
+     */
+    readonly suiteId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,12 +139,6 @@ export namespace AiueosCapability {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WasmArtifactPath'
-     */
-    readonly wasmArtifactPath: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,16 +160,16 @@ export interface AiueosCapability extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AiueosCapability';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'capabilityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AiueosCapability.ObjectSet;
     props: AiueosCapability.Props;
     linksType: AiueosCapability.Links;
     strictProps: AiueosCapability.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'capabilityId';
     apiName: 'AiueosCapability';
-    description: 'A WASM-compiled capability module published through the AIUEOS pipeline with provenance tracking.';
+    description: 'A registered capability within the AIUEOS catalog that can be granted to consumers, with execution mode and egress posture controls.';
     displayName: 'AIUEOS Capability';
     icon: {
       type: 'blueprint';
@@ -150,20 +178,32 @@ export interface AiueosCapability extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      blueprint: $ObjectMetadata.Link<BlueprintRegistryEntry, false>;
-      grant: $ObjectMetadata.Link<CapabilityGrant, false>;
-      testSuites: $ObjectMetadata.Link<MonitorTestSuite, true>;
+      capability: $ObjectMetadata.Link<CapabilityGrant, false>;
+      registryEntry: $ObjectMetadata.Link<BlueprintRegistryEntry, false>;
+      testSuite: $ObjectMetadata.Link<MonitorTestSuite, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'capabilityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapabilityId'
+       */
+      capabilityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,12 +225,6 @@ export interface AiueosCapability extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +237,45 @@ export interface AiueosCapability extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PublicationStatus'
+       *   display name: 'GrantId'
        */
-      publicationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      grantId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublishedAt'
+       *   display name: 'IsPublished'
        */
-      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceEdnPath'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistryEntryId'
+       */
+      registryEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SuiteId'
+       */
+      suiteId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,16 +288,10 @@ export interface AiueosCapability extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WasmArtifactPath'
-       */
-      wasmArtifactPath: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.AiueosCapability';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'capabilityId';
     type: 'object';
     visibility: undefined;
   };
@@ -249,7 +301,7 @@ export const AiueosCapability = {
   type: 'object',
   apiName: 'AiueosCapability',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'capabilityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AiueosCapability',

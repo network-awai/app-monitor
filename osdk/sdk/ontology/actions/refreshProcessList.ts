@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace refreshProcessList {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     cpuUsage: {
       displayName: 'CpuUsage';
       multiplicity: false;
@@ -29,8 +35,8 @@ export namespace refreshProcessList {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
+    entryId: {
+      displayName: 'EntryId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -47,17 +53,23 @@ export namespace refreshProcessList {
       nullable: false;
       type: 'string';
     };
-    isRunning: {
-      displayName: 'IsRunning';
+    isPersonalData: {
+      displayName: 'IsPersonalData';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    memoryBytes: {
-      displayName: 'MemoryBytes';
+    memoryUsage: {
+      displayName: 'MemoryUsage';
       multiplicity: false;
       nullable: true;
       type: 'integer';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     pid: {
       displayName: 'Pid';
@@ -69,6 +81,18 @@ export namespace refreshProcessList {
       displayName: 'ProcessName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotId: {
+      displayName: 'SnapshotId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     startedAt: {
@@ -92,28 +116,36 @@ export namespace refreshProcessList {
   };
 
   /**
-   * Re-enumerate running processes, updating CPU, memory, and liveness for all ProcessEntry records.
+   * Enumerates current processes and updates or creates ProcessEntry records keyed by PID and start time.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly cpuUsage?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
+    readonly entryId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRunning?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPersonalData?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly memoryBytes?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly memoryUsage?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly pid: ActionParam.PrimitiveType<'integer'>;
 
     readonly processName: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -125,7 +157,7 @@ export namespace refreshProcessList {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-enumerate running processes, updating CPU, memory, and liveness for all ProcessEntry records.
+     * Enumerates current processes and updates or creates ProcessEntry records keyed by PID and start time.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: refreshProcessList.Params,
@@ -140,22 +172,26 @@ export namespace refreshProcessList {
 }
 
 /**
- * Re-enumerate running processes, updating CPU, memory, and liveness for all ProcessEntry records.
+ * Enumerates current processes and updates or creates ProcessEntry records keyed by PID and start time.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"double">} [cpuUsage]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} entryId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRunning]
- * @param {ActionParam.PrimitiveType<"integer">} [memoryBytes]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPersonalData]
+ * @param {ActionParam.PrimitiveType<"integer">} [memoryUsage]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} pid
  * @param {ActionParam.PrimitiveType<"string">} processName
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [snapshotId]
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +199,7 @@ export namespace refreshProcessList {
 export interface refreshProcessList extends ActionDefinition<refreshProcessList.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'refreshProcessList';
-    description: 'Re-enumerate running processes, updating CPU, memory, and liveness for all ProcessEntry records.';
+    description: 'Enumerates current processes and updates or creates ProcessEntry records keyed by PID and start time.';
     displayName: 'Refresh Process List';
     modifiedEntities: {
       ProcessEntry: {

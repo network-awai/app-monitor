@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for network-awai/app-monitor
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.appmonitoractivityontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-monitor")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 1703)
+    (:md/sha256 "273a39976ff915248c202b0433a8bce0bf4a55fdfef0bea825358ccfd293066c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/monitor-capability-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2734)
+    (:md/sha256 "16728d64e0f52a9c62441f326df87d7e62cf59909bd6b0d300c55b819d778b4a"))
+
+)
