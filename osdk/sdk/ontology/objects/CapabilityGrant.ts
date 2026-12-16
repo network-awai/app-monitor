@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AiueosCapability } from './AiueosCapability.js';
-import type { ProcessEntry } from './ProcessEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +17,32 @@ import type {
 
 export namespace CapabilityGrant {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'grantedTo'
+    | 'grantedAt'
+    | 'grantId'
     | 'grantScope'
-    | 'isActive'
-    | 'issuedAt'
+    | 'isRevoked'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revokedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authorizedCapabilities: AiueosCapability.ObjectSet;
-    readonly grant: $SingleLinkAccessor<ProcessEntry>;
+    readonly grants: AiueosCapability.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,12 +58,6 @@ export namespace CapabilityGrant {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -69,9 +70,15 @@ export namespace CapabilityGrant {
     /**
      *   property status: active
      *
-     *   display name: 'GrantedTo'
+     *   display name: 'GrantedAt'
      */
-    readonly grantedTo: $PropType['string'] | undefined;
+    readonly grantedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GrantId'
+     */
+    readonly grantId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -81,15 +88,27 @@ export namespace CapabilityGrant {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsRevoked'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isRevoked: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevokedAt'
+     */
+    readonly revokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -123,16 +142,16 @@ export interface CapabilityGrant extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CapabilityGrant';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'grantId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CapabilityGrant.ObjectSet;
     props: CapabilityGrant.Props;
     linksType: CapabilityGrant.Links;
     strictProps: CapabilityGrant.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'grantId';
     apiName: 'CapabilityGrant';
-    description: 'A scoped permission grant separating process/list (personal) from system/metrics (aggregate).';
+    description: 'An authorization record granting a specific capability to a consumer, with revocation tracking.';
     displayName: 'Capability Grant';
     icon: {
       type: 'blueprint';
@@ -141,19 +160,24 @@ export interface CapabilityGrant extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authorizedCapabilities: $ObjectMetadata.Link<AiueosCapability, true>;
-      grant: $ObjectMetadata.Link<ProcessEntry, false>;
+      grants: $ObjectMetadata.Link<AiueosCapability, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'grantId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -169,12 +193,6 @@ export interface CapabilityGrant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -187,9 +205,15 @@ export interface CapabilityGrant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GrantedTo'
+       *   display name: 'GrantedAt'
        */
-      grantedTo: $PropertyDef<'string', 'nullable', 'single'>;
+      grantedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GrantId'
+       */
+      grantId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +223,27 @@ export interface CapabilityGrant extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsRevoked'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevokedAt'
+       */
+      revokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,7 +259,7 @@ export interface CapabilityGrant extends $ObjectTypeDefinition {
     };
     rid: 'ri.CapabilityGrant';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'grantId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +269,7 @@ export const CapabilityGrant = {
   type: 'object',
   apiName: 'CapabilityGrant',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'grantId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CapabilityGrant',

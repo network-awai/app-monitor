@@ -18,19 +18,23 @@ import type {
 export namespace MonitorTestSuite {
   export type PropertyKeys =
     | 'allPassed'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
+    | 'failCount'
     | 'governanceStatus'
     | 'lastRunAt'
+    | 'ontologyVerificationState'
+    | 'passCount'
+    | 'repositoryAnchorId'
+    | 'suiteId'
     | 'suiteName'
-    | 'testFilePath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly capability: $SingleLinkAccessor<AiueosCapability>;
+    readonly validatedCapabilities: AiueosCapability.ObjectSet;
   }
 
   export interface Props {
@@ -40,6 +44,12 @@ export namespace MonitorTestSuite {
      *   display name: 'AllPassed'
      */
     readonly allPassed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,15 +65,15 @@ export namespace MonitorTestSuite {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FailCount'
+     */
+    readonly failCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +89,33 @@ export namespace MonitorTestSuite {
     /**
      *   property status: active
      *
-     *   display name: 'SuiteName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly suiteName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TestFilePath'
+     *   display name: 'PassCount'
      */
-    readonly testFilePath: $PropType['string'] | undefined;
+    readonly passCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SuiteId'
+     */
+    readonly suiteId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'SuiteName'
+     */
+    readonly suiteName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,16 +149,16 @@ export interface MonitorTestSuite extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'MonitorTestSuite';
-  primaryKeyApiName: 'entityId';
+  primaryKeyApiName: 'suiteId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: MonitorTestSuite.ObjectSet;
     props: MonitorTestSuite.Props;
     linksType: MonitorTestSuite.Links;
     strictProps: MonitorTestSuite.StrictProps;
-    requiredProps: 'entityId';
+    requiredProps: 'suiteId';
     apiName: 'MonitorTestSuite';
-    description: 'A kotoba.test suite validating capability parity and model correctness for the monitor.';
+    description: 'A test suite record for validating capability parity, model correctness, and process entry identity semantics.';
     displayName: 'Monitor Test Suite';
     icon: {
       type: 'blueprint';
@@ -139,16 +167,16 @@ export interface MonitorTestSuite extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      capability: $ObjectMetadata.Link<AiueosCapability, false>;
+      validatedCapabilities: $ObjectMetadata.Link<AiueosCapability, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'suiteId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -157,6 +185,12 @@ export interface MonitorTestSuite extends $ObjectTypeDefinition {
        *   display name: 'AllPassed'
        */
       allPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,15 +206,15 @@ export interface MonitorTestSuite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FailCount'
+       */
+      failCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +230,33 @@ export interface MonitorTestSuite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SuiteName'
+       *   display name: 'OntologyVerificationState'
        */
-      suiteName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TestFilePath'
+       *   display name: 'PassCount'
        */
-      testFilePath: $PropertyDef<'string', 'nullable', 'single'>;
+      passCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SuiteId'
+       */
+      suiteId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SuiteName'
+       */
+      suiteName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +272,7 @@ export interface MonitorTestSuite extends $ObjectTypeDefinition {
     };
     rid: 'ri.MonitorTestSuite';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'suiteId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +282,7 @@ export const MonitorTestSuite = {
   type: 'object',
   apiName: 'MonitorTestSuite',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'suiteId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.MonitorTestSuite',

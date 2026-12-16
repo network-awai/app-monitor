@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeCapabilityGrant {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,12 +28,6 @@ export namespace revokeCapabilityGrant {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,8 +41,14 @@ export namespace revokeCapabilityGrant {
       nullable: false;
       type: 'string';
     };
-    grantedTo: {
-      displayName: 'GrantedTo';
+    grantedAt: {
+      displayName: 'GrantedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    grantId: {
+      displayName: 'GrantId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -50,19 +56,31 @@ export namespace revokeCapabilityGrant {
     grantScope: {
       displayName: 'GrantScope';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isRevoked: {
+      displayName: 'IsRevoked';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
     };
-    issuedAt: {
-      displayName: 'IssuedAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revokedAt: {
+      displayName: 'RevokedAt';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
     };
     updatedAt: {
@@ -80,26 +98,32 @@ export namespace revokeCapabilityGrant {
   };
 
   /**
-   * Deactivate a capability grant, preventing further data access through that scope.
+   * Revokes an active capability grant, setting the revokedAt timestamp and isRevoked flag.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grantedTo: ActionParam.PrimitiveType<'string'>;
+    readonly grantedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly grantScope: ActionParam.PrimitiveType<'string'>;
+    readonly grantId: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive: ActionParam.PrimitiveType<'boolean'>;
+    readonly grantScope?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly issuedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isRevoked: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revokedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace revokeCapabilityGrant {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deactivate a capability grant, preventing further data access through that scope.
+     * Revokes an active capability grant, setting the revokedAt timestamp and isRevoked flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeCapabilityGrant.Params,
@@ -124,28 +148,31 @@ export namespace revokeCapabilityGrant {
 }
 
 /**
- * Deactivate a capability grant, preventing further data access through that scope.
+ * Revokes an active capability grant, setting the revokedAt timestamp and isRevoked flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} grantedTo
- * @param {ActionParam.PrimitiveType<"string">} grantScope
- * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} [issuedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} grantedAt
+ * @param {ActionParam.PrimitiveType<"string">} grantId
+ * @param {ActionParam.PrimitiveType<"string">} [grantScope]
+ * @param {ActionParam.PrimitiveType<"boolean">} isRevoked
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} revokedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeCapabilityGrant extends ActionDefinition<revokeCapabilityGrant.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeCapabilityGrant';
-    description: 'Deactivate a capability grant, preventing further data access through that scope.';
+    description: 'Revokes an active capability grant, setting the revokedAt timestamp and isRevoked flag.';
     displayName: 'Revoke Capability Grant';
     modifiedEntities: {
       CapabilityGrant: {

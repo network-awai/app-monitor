@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishAiueosCapability {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    capabilityId: {
+      displayName: 'CapabilityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     capabilityName: {
       displayName: 'CapabilityName';
       multiplicity: false;
@@ -29,12 +41,6 @@ export namespace publishAiueosCapability {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,22 +53,46 @@ export namespace publishAiueosCapability {
       nullable: false;
       type: 'string';
     };
-    publicationStatus: {
-      displayName: 'PublicationStatus';
+    grantId: {
+      displayName: 'GrantId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    publishedAt: {
-      displayName: 'PublishedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    sourceEdnPath: {
-      displayName: 'SourceEdnPath';
+    isPublished: {
+      displayName: 'IsPublished';
       multiplicity: false;
       nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    registryEntryId: {
+      displayName: 'RegistryEntryId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    statusLabel: {
+      displayName: 'StatusLabel';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    suiteId: {
+      displayName: 'SuiteId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -77,47 +107,49 @@ export namespace publishAiueosCapability {
       nullable: false;
       type: 'string';
     };
-    wasmArtifactPath: {
-      displayName: 'WasmArtifactPath';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Mark a WASM capability artifact as published, recording the publication timestamp.
+   * Marks a capability as published to the catalog, making it available for grants.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly capabilityId: ActionParam.PrimitiveType<'string'>;
+
     readonly capabilityName: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly publicationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly grantId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isPublished: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly sourceEdnPath: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly registryEntryId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly statusLabel: ActionParam.PrimitiveType<'string'>;
+
+    readonly suiteId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly wasmArtifactPath: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a WASM capability artifact as published, recording the publication timestamp.
+     * Marks a capability as published to the catalog, making it available for grants.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishAiueosCapability.Params,
@@ -132,29 +164,33 @@ export namespace publishAiueosCapability {
 }
 
 /**
- * Mark a WASM capability artifact as published, recording the publication timestamp.
+ * Marks a capability as published to the catalog, making it available for grants.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} capabilityId
  * @param {ActionParam.PrimitiveType<"string">} capabilityName
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} [publicationStatus]
- * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
- * @param {ActionParam.PrimitiveType<"string">} sourceEdnPath
+ * @param {ActionParam.PrimitiveType<"string">} [grantId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isPublished
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [registryEntryId]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} statusLabel
+ * @param {ActionParam.PrimitiveType<"string">} [suiteId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wasmArtifactPath
  */
 export interface publishAiueosCapability extends ActionDefinition<publishAiueosCapability.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishAiueosCapability';
-    description: 'Mark a WASM capability artifact as published, recording the publication timestamp.';
+    description: 'Marks a capability as published to the catalog, making it available for grants.';
     displayName: 'Publish AIUEOS Capability';
     modifiedEntities: {
       AiueosCapability: {

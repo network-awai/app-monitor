@@ -15,7 +15,9 @@ export {
   AiueosCapability,
   BlueprintRegistryEntry,
   CapabilityGrant,
+  RepositoryAnchor,
   MonitorTestSuite,
+  SekaiShushuDomain,
   ProcessEntry,
   SystemMetricsSnapshot,
 } from './ontology/objects.js';

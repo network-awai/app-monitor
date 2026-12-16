@@ -17,6 +17,12 @@ export namespace runTestSuite {
       nullable: true;
       type: 'boolean';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -29,17 +35,17 @@ export namespace runTestSuite {
       nullable: false;
       type: 'boolean';
     };
-    entityId: {
-      displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    failCount: {
+      displayName: 'FailCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,14 +59,32 @@ export namespace runTestSuite {
       nullable: false;
       type: 'timestamp';
     };
-    suiteName: {
-      displayName: 'SuiteName';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    passCount: {
+      displayName: 'PassCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    suiteId: {
+      displayName: 'SuiteId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    testFilePath: {
-      displayName: 'TestFilePath';
+    suiteName: {
+      displayName: 'SuiteName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,26 +104,34 @@ export namespace runTestSuite {
   };
 
   /**
-   * Execute the kotoba.test suite and update lastRunAt and allPassed status.
+   * Executes the test suite and updates pass/fail counts and lastRunAt timestamp.
    */
   export interface Params {
     readonly allPassed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly entityId: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
+
+    readonly failCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly lastRunAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly suiteName: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly testFilePath: ActionParam.PrimitiveType<'string'>;
+    readonly passCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly suiteId: ActionParam.PrimitiveType<'string'>;
+
+    readonly suiteName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace runTestSuite {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute the kotoba.test suite and update lastRunAt and allPassed status.
+     * Executes the test suite and updates pass/fail counts and lastRunAt timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runTestSuite.Params,
@@ -124,28 +156,32 @@ export namespace runTestSuite {
 }
 
 /**
- * Execute the kotoba.test suite and update lastRunAt and allPassed status.
+ * Executes the test suite and updates pass/fail counts and lastRunAt timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"boolean">} [allPassed]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} [failCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} lastRunAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} passCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} suiteId
  * @param {ActionParam.PrimitiveType<"string">} suiteName
- * @param {ActionParam.PrimitiveType<"string">} testFilePath
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runTestSuite extends ActionDefinition<runTestSuite.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runTestSuite';
-    description: 'Execute the kotoba.test suite and update lastRunAt and allPassed status.';
+    description: 'Executes the test suite and updates pass/fail counts and lastRunAt timestamp.';
     displayName: 'Run Test Suite';
     modifiedEntities: {
       MonitorTestSuite: {

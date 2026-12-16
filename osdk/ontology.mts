@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-monitor under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,26 @@ export const objProcessEntry = defineObject({
   apiName: "ProcessEntry",
   displayName: "Process Entry",
   pluralDisplayName: "Process Entrys",
-  description: "A running process identified by its PID and start time, preventing stale selection after PID reuse.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "A running process identified by its PID and start time, representing personal data that reveals which applications are active.",
+  primaryKeyPropertyApiName: "entryId",
+  titlePropertyApiName: "entryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    entryId: str(),
     pid: int(),
     startedAt: ts(),
     processName: str(),
     cpuUsage: dbl(),
-    memoryBytes: int(),
-    isRunning: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    memoryUsage: int(),
+    isPersonalData: bool(),
+    snapshotId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,44 +157,25 @@ export const objSystemMetricsSnapshot = defineObject({
   apiName: "SystemMetricsSnapshot",
   displayName: "System Metrics Snapshot",
   pluralDisplayName: "System Metrics Snapshots",
-  description: "Aggregate system-level metrics (CPU load, memory pressure) that contain no personal data.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "An aggregate system-level metrics reading capturing CPU, memory, and load averages without exposing per-process personal data.",
+  primaryKeyPropertyApiName: "snapshotId",
+  titlePropertyApiName: "snapshotId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    snapshotId: str(),
     capturedAt: ts(),
     cpuLoadAverage: dbl(),
-    totalMemoryBytes: int(),
-    freeMemoryBytes: int(),
-    swapUsedBytes: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCapabilityGrant = defineObject({
-  apiName: "CapabilityGrant",
-  displayName: "Capability Grant",
-  pluralDisplayName: "Capability Grants",
-  description: "A scoped permission grant separating process/list (personal) from system/metrics (aggregate).",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    grantScope: str(),
-    grantedTo: str(),
-    isActive: bool(),
-    issuedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    totalMemoryUsed: int(),
+    totalMemoryFree: int(),
+    swapUsed: int(),
+    entryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,44 +185,51 @@ export const objAiueosCapability = defineObject({
   apiName: "AiueosCapability",
   displayName: "AIUEOS Capability",
   pluralDisplayName: "AIUEOS Capabilitys",
-  description: "A WASM-compiled capability module published through the AIUEOS pipeline with provenance tracking.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "A registered capability within the AIUEOS catalog that can be granted to consumers, with execution mode and egress posture controls.",
+  primaryKeyPropertyApiName: "capabilityId",
+  titlePropertyApiName: "capabilityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    capabilityId: str(),
     capabilityName: str(),
-    wasmArtifactPath: str(),
-    sourceEdnPath: str(),
-    publicationStatus: str(),
-    publishedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isPublished: bool(),
+    statusLabel: str(),
+    grantId: str(),
+    registryEntryId: str(),
+    suiteId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objMonitorTestSuite = defineObject({
-  apiName: "MonitorTestSuite",
-  displayName: "Monitor Test Suite",
-  pluralDisplayName: "Monitor Test Suites",
-  description: "A kotoba.test suite validating capability parity and model correctness for the monitor.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+export const objCapabilityGrant = defineObject({
+  apiName: "CapabilityGrant",
+  displayName: "Capability Grant",
+  pluralDisplayName: "Capability Grants",
+  description: "An authorization record granting a specific capability to a consumer, with revocation tracking.",
+  primaryKeyPropertyApiName: "grantId",
+  titlePropertyApiName: "grantId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
-    suiteName: str(),
-    testFilePath: str(),
-    lastRunAt: ts(),
-    allPassed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    grantId: str(),
+    grantedAt: ts(),
+    revokedAt: ts(),
+    isRevoked: bool(),
+    grantScope: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,61 +239,92 @@ export const objBlueprintRegistryEntry = defineObject({
   apiName: "BlueprintRegistryEntry",
   displayName: "Blueprint Registry Entry",
   pluralDisplayName: "Blueprint Registry Entrys",
-  description: "A catalog entry in the itonami blueprint registry, classified by ISIC Rev.5 code.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
+  description: "A catalog entry in the itonami blueprint registry linking a capability to its ISIC classification and domain.",
+  primaryKeyPropertyApiName: "registryEntryId",
+  titlePropertyApiName: "registryEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entityId: str(),
+    registryEntryId: str(),
     blueprintId: str(),
+    blueprintName: str(),
     isicRev5Code: str(),
     domainSlug: str(),
     registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkProcessHasMetrics = defineLink({
-  apiName: "processHasMetrics",
+export const objMonitorTestSuite = defineObject({
+  apiName: "MonitorTestSuite",
+  displayName: "Monitor Test Suite",
+  pluralDisplayName: "Monitor Test Suites",
+  description: "A test suite record for validating capability parity, model correctness, and process entry identity semantics.",
+  primaryKeyPropertyApiName: "suiteId",
+  titlePropertyApiName: "suiteId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    suiteId: str(),
+    suiteName: str(),
+    lastRunAt: ts(),
+    passCount: int(),
+    failCount: int(),
+    allPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkProcessEntryBelongsToSnapshot = defineLink({
+  apiName: "processEntryBelongsToSnapshot",
   one: {
     object: objProcessEntry,
     metadata: {
-      apiName: "metricsSnapshots",
-      displayName: "metricsSnapshots",
-      pluralDisplayName: "metricsSnapshots",
+      apiName: "processEntries",
+      displayName: "processEntries",
+      pluralDisplayName: "processEntries",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objSystemMetricsSnapshot,
     metadata: {
-      apiName: "processes",
-      displayName: "processes",
-      pluralDisplayName: "processes",
+      apiName: "snapshot",
+      displayName: "snapshot",
+      pluralDisplayName: "snapshot",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "entryId",
 });
 
-export const linkCapabilityHasTestSuite = defineLink({
-  apiName: "capabilityHasTestSuite",
+export const linkCapabilityGrantAuthorizesCapability = defineLink({
+  apiName: "capabilityGrantAuthorizesCapability",
   one: {
-    object: objAiueosCapability,
+    object: objCapabilityGrant,
     metadata: {
-      apiName: "testSuites",
-      displayName: "testSuites",
-      pluralDisplayName: "testSuites",
+      apiName: "grants",
+      displayName: "grants",
+      pluralDisplayName: "grants",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMonitorTestSuite,
+    object: objAiueosCapability,
     metadata: {
       apiName: "capability",
       displayName: "capability",
@@ -265,127 +332,135 @@ export const linkCapabilityHasTestSuite = defineLink({
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "grantId",
 });
 
-export const linkGrantAuthorizesCapability = defineLink({
-  apiName: "grantAuthorizesCapability",
-  one: {
-    object: objCapabilityGrant,
-    metadata: {
-      apiName: "authorizedCapabilities",
-      displayName: "authorizedCapabilities",
-      pluralDisplayName: "authorizedCapabilities",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objAiueosCapability,
-    metadata: {
-      apiName: "grant",
-      displayName: "grant",
-      pluralDisplayName: "grant",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkBlueprintContainsCapability = defineLink({
-  apiName: "blueprintContainsCapability",
+export const linkBlueprintEntryRegistersCapability = defineLink({
+  apiName: "blueprintEntryRegistersCapability",
   one: {
     object: objBlueprintRegistryEntry,
     metadata: {
-      apiName: "capabilities",
-      displayName: "capabilities",
-      pluralDisplayName: "capabilities",
+      apiName: "registeredCapabilities",
+      displayName: "registeredCapabilities",
+      pluralDisplayName: "registeredCapabilities",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAiueosCapability,
     metadata: {
-      apiName: "blueprint",
-      displayName: "blueprint",
-      pluralDisplayName: "blueprint",
+      apiName: "registryEntry",
+      displayName: "registryEntry",
+      pluralDisplayName: "registryEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "registryEntryId",
 });
 
-export const linkProcessBelongsToGrant = defineLink({
-  apiName: "processBelongsToGrant",
+export const linkTestSuiteValidatesCapability = defineLink({
+  apiName: "testSuiteValidatesCapability",
   one: {
-    object: objProcessEntry,
+    object: objMonitorTestSuite,
     metadata: {
-      apiName: "processes",
-      displayName: "processes",
-      pluralDisplayName: "processes",
+      apiName: "validatedCapabilities",
+      displayName: "validatedCapabilities",
+      pluralDisplayName: "validatedCapabilities",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCapabilityGrant,
+    object: objAiueosCapability,
     metadata: {
-      apiName: "grant",
-      displayName: "grant",
-      pluralDisplayName: "grant",
+      apiName: "testSuite",
+      displayName: "testSuite",
+      pluralDisplayName: "testSuite",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "suiteId",
 });
 
-export const actionRefreshProcessList = defineCreateObjectAction({
-  objectType: objProcessEntry,
-  apiName: "refresh-process-list",
-  displayName: "Refresh Process List",
-  description: "Re-enumerate running processes, updating CPU, memory, and liveness for all ProcessEntry records.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    pid: reqInt(),
-    startedAt: reqTs(),
-    processName: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkSnapshotCoversProcessEntries = defineLink({
+  apiName: "snapshotCoversProcessEntries",
+  one: {
+    object: objSystemMetricsSnapshot,
+    metadata: {
+      apiName: "coveredProcessEntries",
+      displayName: "coveredProcessEntries",
+      pluralDisplayName: "coveredProcessEntries",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objProcessEntry,
+    metadata: {
+      apiName: "snapshot",
+      displayName: "snapshot",
+      pluralDisplayName: "snapshot",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "snapshotId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "appMonitorActivityOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "appMonitorActivityOntologyGovernedRecords",
+      displayName: "appMonitorActivityOntologyGovernedRecords",
+      pluralDisplayName: "appMonitorActivityOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProcessEntry,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "appMonitorActivityOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "appMonitorActivityOntologyDomainItems",
+      displayName: "appMonitorActivityOntologyDomainItems",
+      pluralDisplayName: "appMonitorActivityOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objProcessEntry,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCaptureMetricsSnapshot = defineCreateObjectAction({
   objectType: objSystemMetricsSnapshot,
   apiName: "capture-metrics-snapshot",
   displayName: "Capture Metrics Snapshot",
-  description: "Record a new aggregate system metrics snapshot (CPU load, memory, swap) without personal data.",
+  description: "Records a new aggregate system metrics snapshot capturing CPU, memory, and load averages.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    snapshotId: reqStr(),
     capturedAt: reqTs(),
     cpuLoadAverage: reqDbl(),
-    totalMemoryBytes: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRevokeCapabilityGrant = defineCreateObjectAction({
-  objectType: objCapabilityGrant,
-  apiName: "revoke-capability-grant",
-  displayName: "Revoke Capability Grant",
-  description: "Deactivate a capability grant, preventing further data access through that scope.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    grantScope: reqStr(),
-    grantedTo: reqStr(),
-    isActive: reqBool(),
+    totalMemoryUsed: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -398,13 +473,13 @@ export const actionPublishAiueosCapability = defineCreateObjectAction({
   objectType: objAiueosCapability,
   apiName: "publish-aiueos-capability",
   displayName: "Publish AIUEOS Capability",
-  description: "Mark a WASM capability artifact as published, recording the publication timestamp.",
+  description: "Marks a capability as published to the catalog, making it available for grants.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    capabilityId: reqStr(),
     capabilityName: reqStr(),
-    wasmArtifactPath: reqStr(),
-    sourceEdnPath: reqStr(),
+    isPublished: reqBool(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,17 +488,17 @@ export const actionPublishAiueosCapability = defineCreateObjectAction({
   },
 });
 
-export const actionRunTestSuite = defineCreateObjectAction({
-  objectType: objMonitorTestSuite,
-  apiName: "run-test-suite",
-  displayName: "Run Test Suite",
-  description: "Execute the kotoba.test suite and update lastRunAt and allPassed status.",
+export const actionRevokeCapabilityGrant = defineCreateObjectAction({
+  objectType: objCapabilityGrant,
+  apiName: "revoke-capability-grant",
+  displayName: "Revoke Capability Grant",
+  description: "Revokes an active capability grant, setting the revokedAt timestamp and isRevoked flag.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
-    suiteName: reqStr(),
-    testFilePath: reqStr(),
-    lastRunAt: reqTs(),
+    grantId: reqStr(),
+    grantedAt: reqTs(),
+    revokedAt: reqTs(),
+    isRevoked: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -436,13 +511,51 @@ export const actionRegisterBlueprintEntry = defineCreateObjectAction({
   objectType: objBlueprintRegistryEntry,
   apiName: "register-blueprint-entry",
   displayName: "Register Blueprint Entry",
-  description: "Add or update a blueprint entry in the itonami registry with ISIC Rev.5 classification.",
+  description: "Registers a new blueprint entry in the itonami catalog with ISIC classification.",
   status: "active",
   parameterConfiguration: {
-    entityId: reqStr(),
+    registryEntryId: reqStr(),
     blueprintId: reqStr(),
+    blueprintName: reqStr(),
     isicRev5Code: reqStr(),
-    domainSlug: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunTestSuite = defineCreateObjectAction({
+  objectType: objMonitorTestSuite,
+  apiName: "run-test-suite",
+  displayName: "Run Test Suite",
+  description: "Executes the test suite and updates pass/fail counts and lastRunAt timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    suiteId: reqStr(),
+    suiteName: reqStr(),
+    lastRunAt: reqTs(),
+    passCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRefreshProcessList = defineCreateObjectAction({
+  objectType: objProcessEntry,
+  apiName: "refresh-process-list",
+  displayName: "Refresh Process List",
+  description: "Enumerates current processes and updates or creates ProcessEntry records keyed by PID and start time.",
+  status: "active",
+  parameterConfiguration: {
+    entryId: reqStr(),
+    pid: reqInt(),
+    startedAt: reqTs(),
+    processName: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
